@@ -4,7 +4,6 @@ import {
   Familjen_Grotesk,
   JetBrains_Mono,
 } from "next/font/google";
-import Script from "next/script";
 import { SCENE_MODE_SCRIPT } from "@/components/scene/sceneMedia";
 import "./globals.css";
 
@@ -40,9 +39,11 @@ export const metadata: Metadata = {
   },
 };
 
-// The scene-mode script sets <html data-scene> before the first paint, so the 3D loader only ever shows
-// where the scene will load (hence suppressHydrationWarning on <html>). Body has it too: extensions
-// such as Grammarly stamp attributes onto <body> before hydration.
+// The scene-mode script sets <html data-scene> before the body is parsed. next/script
+// beforeInteractive was running only after readyState "interactive", which is after the first
+// paint, so the portfolio page flashed and then the loader covered it. A blocking script in
+// <head> runs while the document is still loading. suppressHydrationWarning: the script writes
+// data-scene onto <html>, and extensions such as Grammarly stamp attributes onto <body>.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -50,13 +51,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${familjen.variable} ${bricolage.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCENE_MODE_SCRIPT }} />
+      </head>
       <body
         className="bg-bg font-sans text-fg antialiased"
         suppressHydrationWarning
       >
-        <Script id="scene-mode" strategy="beforeInteractive">
-          {SCENE_MODE_SCRIPT}
-        </Script>
         {children}
       </body>
     </html>

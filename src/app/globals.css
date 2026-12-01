@@ -67,12 +67,14 @@ body {
   pointer-events: none;
 }
 
-/* Scene mode (DeskCanvasLoader sets <html data-scene>: 3d, static or pending; DeskCanvas adds
+/* Scene mode (the head script sets <html data-scene>: 3d or static; DeskCanvas adds
    data-scene-ready). The scene and its hero overlay exist only in 3D (desktop). Phones and tablets
    get the site in #content. Default (no data-scene, and static) hides the scene so a phone never
-   flashes it before the mode script runs. */
+   flashes it. #content stays hidden until the mode is static, so the portfolio page cannot paint
+   before the loader on desktop. */
 #scene,
-#hero {
+#hero,
+html:not([data-scene="static"]) #content {
   display: none;
 }
 [data-scene="3d"] #scene {
@@ -80,9 +82,6 @@ body {
 }
 [data-scene="3d"] #hero {
   display: flex;
-}
-[data-scene="3d"] #content {
-  display: none;
 }
 #content [data-section] {
   scroll-margin-top: 5rem;
@@ -118,7 +117,7 @@ html[data-scene="3d"]:not([data-scene-ready]) {
     opacity 900ms ease,
     visibility 0s linear 900ms;
 }
-[data-scene="3d"]:not([data-scene-ready]) .loader {
+html:not([data-scene="static"]):not([data-scene-ready]) .loader {
   visibility: visible;
   opacity: 1;
   transition: none;
